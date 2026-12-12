@@ -19,7 +19,9 @@ export class SwarmAction extends SingletonAction {
 	}
 
 	async render(): Promise<void> {
-		const face = svgDataUrl(bottomFace(this.deps.pages, "swarm", () => swarmKeyFace(this.deps.store.online, this.deps.store.focusedProject())));
+		const { pages, store, openSpace } = this.deps;
+		const face = svgDataUrl(bottomFace(pages, "swarm", () =>
+			swarmKeyFace(store.online, openSpace ? store.focusedProject() : null)));
 		await Promise.all([...this.actions].map((a) => (a.isKey() ? a.setImage(face) : undefined)));
 	}
 }

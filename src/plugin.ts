@@ -7,52 +7,29 @@ import { SwarmAction } from "./actions/swarm";
 import { TileAction } from "./actions/tile";
 import { SentLog } from "./core/flow-commands";
 import { PageController } from "./core/pages";
-import { ProjectResolver } from "./core/project";
-import { settleThenSend } from "./core/send";
 import { AgentStore } from "./core/store";
-import { HerdrCoreClient } from "./herdrcore/client";
-import { focusAgent, foregroundPid, gitRoot, interruptAgent, openAgentSpace, pressKeys, promptAgent, readLayout, readScreen, spawnEvents } from "./herdrcore/commands";
-import type { AnswerPageDeps } from "./pages/answer";
-import type { SplitPageDeps } from "./pages/split";
-import { claudeFiles, readFrom } from "./signals/files";
-import { ProjectWatcher } from "./signals/projects";
-import { SignalReader } from "./signals/reader";
+import { configuredProvider } from "./providers";
+import type { AgentProvider } from "./providers/provider";
+import { bindControls } from "./providers/controls";
 
 streamDeck.logger.setLevel("info");
 
 const store = new AgentStore();
-const client = new HerdrCoreClient({ store, spawnEvents, readLayout });
 const pages = new PageController();
-const reader = new SignalReader({ store, foregroundPid, ...claudeFiles(), readFrom });
-const projects = new ProjectWatcher(store, new ProjectResolver(gitRoot));
 const sent = new SentLog();
-
-const split: SplitPageDeps = {
-	store,
-	settleThenSend: (terminalId, text) =>
-		settleThenSend(text, {
-			interrupt: () => interruptAgent(terminalId),
-			status: () => store.byTerminalId(terminalId)?.status,
-			send: (t) => promptAgent(terminalId, t),
-			sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-		}),
-};
-
-/** How long an answered agent gets to move on before its screen is read again. */
-const ANSWER_SETTLE_MS = 800;
-
-const answer: AnswerPageDeps = {
-	store,
-	readScreen,
-	pressKeys,
-	settle: () => new Promise((resolve) => setTimeout(resolve, ANSWER_SETTLE_MS)),
-};
-
-const next = new NextAction(store, pages, split, answer);
-const slot = new SlotAction(store, pages, split, answer);
-const flow = new FlowAction({ store, pages, refresh: () => client.refresh(), menu: { store, sent, send: promptAgent } });
-const swarm = new SwarmAction({ store, pages, refresh: () => client.refresh(), openSpace: openAgentSpace });
-const tile = new TileAction({ store, pages, focus: focusAgent });
+let provider: AgentProvider;
+try {
+	provider = configuredProvider()(store);
+} catch {
+	streamDeck.logger.error("Check ~/.config/agent-deck/provider.json and restart Agent Deck.");
+	throw new Error("Cannot start Agent Deck with invalid provider settings");
+}
+const controls = bindControls(provider, store, pages, sent);
+const next = new NextAction(store, pages, controls.agent);
+const slot = new SlotAction(store, pages, controls.agent);
+const flow = new FlowAction(controls.flow);
+const swarm = new SwarmAction(controls.swarm);
+const tile = new TileAction(controls.agent);
 
 streamDeck.actions.registerAction(next);
 streamDeck.actions.registerAction(slot);
@@ -86,17 +63,10 @@ pages.onChange(renderAll);
 const WAIT_TIME_REDRAW_MS = 30_000;
 setInterval(() => void slot.render(animator.frame).catch(logError), WAIT_TIME_REDRAW_MS);
 
-streamDeck.connect().then(() => {
-	client.start();
-	reader.start();
-	projects.start();
-});
+streamDeck.connect().then(() => provider.start());
 
-// End the herdr-core events child with the plugin, so restarts don't leave it orphaned.
 function stopAll(): void {
-	projects.stop();
-	reader.stop();
-	client.stop();
+	provider.stop();
 }
 for (const signal of ["SIGTERM", "SIGINT"] as const) {
 	process.on(signal, () => {

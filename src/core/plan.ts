@@ -9,7 +9,7 @@ export function parsePlanLabel(raw: string | null | undefined): PlanProgress | n
 	return total >= 1 && done <= total ? { done, total } : null;
 }
 
-/** A Herdr status progress percentage (whole number 0-100) as a plan out of 100. */
+/** A provider status progress percentage (whole number 0-100) as a plan out of 100. */
 export function planFromProgress(progress: number | null | undefined): PlanProgress | null {
 	if (typeof progress !== "number" || !Number.isInteger(progress) || progress < 0 || progress > 100) return null;
 	return { done: progress, total: 100 };

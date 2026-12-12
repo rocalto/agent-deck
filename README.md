@@ -1,20 +1,29 @@
 # Agent Deck
 
-Agent Deck puts your Herdr agents on a 15-key Elgato Stream Deck. Press a key to open that terminal on your Mac. Press Next to find the agent that has waited longest in the highest priority group.
+Agent Deck puts coding agents on a 15-key Elgato Stream Deck. Press a key to focus a terminal. Press Next to find the agent that has waited longest in the highest priority group.
 
 ![Agent Deck shows two blocked agents, one context warning, one finished agent, two working agents and three idle agents.](docs/images/deck.svg)
 
 **Why does Next say 2 when Waiting says 4?** In this example, `api` has a question and `deploy` needs permission. Next counts those two first. Waiting also counts the context warning on `search` and the unseen result on `tests`.
 
-This project continues [Rocalto Office for Herdr](https://github.com/rocalto/herdr-office) on physical keys. Agent Deck counts agents only. Office can also count pull requests. Both use Herdr. You can use the deck without installing Office.
+This project continues [Rocalto Office for Herdr](https://github.com/rocalto/herdr-office) on physical keys. Agent Deck counts agents only. Office can also count pull requests. Office is optional.
+
+## Choose a provider
+
+| Provider | What appears on the deck | What the keys can do |
+| --- | --- | --- |
+| Herdr, the default | Live agents, projects and available plan or context data | Focus terminals, answer supported Claude questions and use Claude commands |
+| [tmux](docs/providers.md#use-tmux), experimental | Panes you tag in one named session | Select panes and browse the two queues without Herdr |
+
+The plugin uses one provider at a time. The preview shows Herdr. A Codex label means Herdr reported a Codex agent. Direct Codex and OpenCode connections are not available.
 
 ## Install on macOS
 
-You need macOS 12 or later, Stream Deck 7.1 or later, and Herdr. Install Herdr.app in `/Applications` or `~/Applications`. Check that Herdr Core exists at `~/.local/bin/herdr-core`.
+You need macOS 12 or later and Stream Deck 7.1 or later. For the default provider, install Herdr.app in `/Applications` or `~/Applications`. Check that Herdr Core exists at `~/.local/bin/herdr-core`.
 
-1. Open Herdr and Stream Deck. Open the `dev.agentdeck.streamDeckPlugin` installer if you have it. To build it from this checkout, use Node.js 24 or later and run the commands below.
+1. Start your provider and Stream Deck. Open the `dev.agentdeck.streamDeckPlugin` installer if you have it. To build it from this checkout, use Node.js 24 or later and run the commands below.
 2. Select **Agent Deck** in the Stream Deck profile list. If it is missing, open [the bundled profile](dev.agentdeck.sdPlugin/profiles/Agent%20Deck.streamDeckProfile) in Stream Deck.
-3. Start a coding agent in Herdr. Press its slot and check that Herdr brings its terminal forward.
+3. Start a coding agent in Herdr or tag a tmux pane. Press its slot to check focus.
 
 ```sh
 npm ci
@@ -34,6 +43,8 @@ Existing Evals and Goals keys become Waiting and Working. If your profile still 
 
 ## Read the keys
 
+The following controls describe Herdr. In tmux mode, Flow and Swarm stay dim, Plan has no data and an agent press only selects its pane.
+
 | What you see | What a press does |
 | --- | --- |
 | Red ring with a question mark, lock or exclamation point | Opens a question, a permission request or another block in Herdr. |
@@ -47,7 +58,7 @@ Existing Evals and Goals keys become Waiting and Working. If your profile still 
 | Plan with a checklist | Opens the focused project's agents. The percentage counts completed steps across reported plans. A dash means no plan data. |
 | Flow with a paper plane | Opens commands for idle or finished Claude agents. A command goes to a single selected agent immediately. Multiple targets require confirmation. |
 | Swarm with linked nodes | Opens a Claude space for the last focused repository and requests issue triage through the optional Rocalto swarm skill. |
-| Slashed circle | Check that Herdr Core is running at the expected path. The plugin retries the connection. |
+| Slashed circle | Check Herdr Core or the configured tmux session. The plugin retries the connection. |
 
 The white frame marks the visible agent. The top corners show the agent type for agents other than Claude and the wait time after one minute. The green bottom bar shows plan progress. The right bar shows Claude context use and turns white at 60%.
 
@@ -59,7 +70,7 @@ List entries focus the terminal and close the list. Use Next or a board slot to 
 
 Press a red question key. If Agent Deck recognises a numbered Claude menu, the first slot identifies the agent and up to eight choices appear beside it. Read the full question in Herdr. Pressing a choice sends its digit. The plugin reads the options again before sending. If they changed, it refreshes the choices. Use the keyboard for multiple selections, custom text and permission prompts.
 
-## Commands and local data
+## Herdr commands and local data
 
 Start with a custom Flow command such as `summary = Summarize the current changes without editing files.` Enter it in the Flow key settings. The defaults require Matt Pocock's Claude skills. Handoff and Split interrupt a running agent before sending their commands. Swarm requires the separate Rocalto skill. [Read the command guide](docs/guide.md) for setup and thresholds.
 

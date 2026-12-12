@@ -34,21 +34,22 @@ export async function showResult(result: KeyResult, key: { showOk(): Promise<voi
 export interface FlowKeyDeps {
 	store: AgentStore;
 	pages: PageController;
-	/** Re-read what Herdr has on screen. */
+	/** Re-read what the provider has selected. */
 	refresh(): Promise<void>;
-	menu: Omit<FlowMenuDeps, "commands">;
+	menu?: Omit<FlowMenuDeps, "commands">;
 }
 
 /** The Flow key's own press: re-read focus, then open the menu with the agent on screen preselected. */
 export async function openFlowMenu(deps: FlowKeyDeps, commands: readonly FlowCommand[]): Promise<KeyResult> {
 	const { store, pages } = deps;
+	if (!deps.menu) return "none";
 	// Re-read live focus: never preselect an agent from cached focus.
 	try {
 		await deps.refresh();
 	} catch {
 		return "alert";
 	}
-	if (!store.online || !canOpenFlowMenu(store)) return "alert";
+	if (!store.online || !canOpenFlowMenu(store, deps.menu.canSend)) return "alert";
 	const paneId = store.focusedPaneId();
 	const focused = paneId ? store.byPane(paneId) : undefined;
 	pages.open(flowMenu({ ...deps.menu, commands }, focused?.terminalId ?? null));
@@ -61,10 +62,10 @@ export const SWARM_PLAN_TASK = "/rocalto-skills:swarm --plan";
 export interface SwarmKeyDeps {
 	store: AgentStore;
 	pages: PageController;
-	/** Re-read what Herdr has on screen. */
+	/** Re-read what the provider has selected. */
 	refresh(): Promise<void>;
-	/** Open a Herdr space with one Claude tab given `task`. */
-	openSpace(o: { name: string; folder: string; task: string }): Promise<void>;
+	/** Open a space with one Claude tab given `task`. */
+	openSpace?(o: { name: string; folder: string; task: string }): Promise<void>;
 }
 
 /** The space's name for a swarm on the project at `root`: "swarm: <folder name>". */
@@ -76,9 +77,10 @@ export function swarmSpaceName(root: string): string {
 /**
  * The Swarm key's own press: re-read focus, then open a `swarm: <repo>` space whose orchestrator triages the focused
  * project's open issues and asks for a confirmation before it starts. Alert when offline, with no focused project, or
- * when Herdr cannot open the space.
+ * when the provider cannot open the space.
  */
 export async function startSwarmTriage(deps: SwarmKeyDeps): Promise<KeyResult> {
+	if (!deps.openSpace) return "none";
 	try {
 		await deps.refresh();
 	} catch {
@@ -111,7 +113,7 @@ export function tileBoardFace(kind: TileKind, store: AgentStore): string {
 export interface TileKeyDeps {
 	store: AgentStore;
 	pages: PageController;
-	/** Show the agent on this pane in Herdr. */
+	/** Show the agent on this pane through the provider. */
 	focus(paneId: string): Promise<void>;
 }
 

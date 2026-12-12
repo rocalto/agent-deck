@@ -8,9 +8,9 @@ export interface PlanProgress {
 export interface AgentView {
 	/** Stable key across pane moves. */
 	terminalId: string;
-	/** Current herdr pane id, e.g. "w1:p2". */
+	/** Current provider pane id, e.g. "w1:p2". */
 	paneId: string;
-	/** herdr `agent` kind, e.g. "claude". */
+	/** Provider agent kind, e.g. "claude". */
 	kind: string | null;
 	status: AgentStatus;
 	/** Resolved display label. */
@@ -19,7 +19,7 @@ export interface AgentView {
 	enteredAt: number;
 	/** Wall-clock ms when it entered its current status, or null when unknown. */
 	since: number | null;
-	/** Herdr.app is showing this agent. */
+	/** The provider has selected this agent. */
 	focused: boolean;
 	/** Only meaningful for "done": the user has looked at it. */
 	seen: boolean;
@@ -29,10 +29,10 @@ export interface AgentView {
 	context: number | null;
 	/** The agent is unlikely to fit the rest of its work in its context. */
 	advisory: boolean;
-	/** Working directory reported by Herdr, or null when unknown. */
+	/** Working directory reported by the provider, or null when unknown. */
 	cwd: string | null;
 	/** Git repository root of `cwd`, or null when unknown or not in one. */
 	project: string | null;
-	/** While blocked, what on: Herdr Core's status `kind`, e.g. "question" or "permission". Null otherwise or when unknown. */
+	/** While blocked, what on: Provider status `kind`, e.g. "question" or "permission". Null otherwise or when unknown. */
 	blockedKind: string | null;
 }

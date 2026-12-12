@@ -1,6 +1,5 @@
 import { attentionOrder } from "../core/attention";
 import { MORE, agentOptionFace, commandFace, summaryFace, targetFace } from "../core/faces";
-import { withPlanReport } from "../core/flow";
 import { type FlowCommand, isEligible, type SentLog } from "../core/flow-commands";
 import type { Page, PageSlot, PressResult } from "../core/pages";
 import { pageOf } from "../core/paging";
@@ -9,6 +8,7 @@ import type { AgentStore } from "../core/store";
 export interface FlowMenuDeps {
 	store: AgentStore;
 	commands: readonly FlowCommand[];
+	canSend?: typeof isEligible;
 	sent: SentLog;
 	/** Paste text into the agent and press enter. */
 	send(terminalId: string, text: string): Promise<void>;
@@ -20,15 +20,16 @@ type Step = "select" | "command" | "confirm";
 const TARGET_SLOTS = 8;
 
 /** True when at least one agent is eligible. */
-export function canOpenFlowMenu(store: AgentStore): boolean {
-	return store.agents().some(isEligible);
+export function canOpenFlowMenu(store: AgentStore, canSend = isEligible): boolean {
+	return store.agents().some(canSend);
 }
 
 /** `preselect`: terminal id of the agent on screen; used only if it is eligible. */
 export function flowMenu(deps: FlowMenuDeps, preselect?: string | null): Page {
 	const { store, commands, sent } = deps;
+	const canSend = deps.canSend ?? isEligible;
 	const first = preselect ? store.byTerminalId(preselect) : undefined;
-	const fastPath = first !== undefined && isEligible(first);
+	const fastPath = first !== undefined && canSend(first);
 
 	let step: Step = fastPath ? "command" : "select";
 	/** Terminal ids, in the order they were picked. */
@@ -44,7 +45,7 @@ export function flowMenu(deps: FlowMenuDeps, preselect?: string | null): Page {
 
 	const eligible = (terminalId: string): boolean => {
 		const a = store.byTerminalId(terminalId);
-		return a !== undefined && isEligible(a);
+		return a !== undefined && canSend(a);
 	};
 
 	const goTo = (next: Step): void => {
@@ -85,7 +86,7 @@ export function flowMenu(deps: FlowMenuDeps, preselect?: string | null): Page {
 
 	const selectSlots = (): Array<PageSlot | null> =>
 		paged(attentionOrder(store.agents()), (agent) => {
-			if (!isEligible(agent)) return { face: agentOptionFace(agent, false, true) };
+			if (!canSend(agent)) return { face: agentOptionFace(agent, false, true) };
 			const id = agent.terminalId;
 			return {
 				face: agentOptionFace(agent, selected.includes(id), false),
@@ -106,7 +107,7 @@ export function flowMenu(deps: FlowMenuDeps, preselect?: string | null): Page {
 			return "alert";
 		}
 		try {
-			await deps.send(terminalId, withPlanReport(command.command));
+			await deps.send(terminalId, command.command);
 		} catch {
 			return "alert";
 		}
@@ -152,7 +153,7 @@ export function flowMenu(deps: FlowMenuDeps, preselect?: string | null): Page {
 				continue;
 			}
 			try {
-				await deps.send(id, withPlanReport(command.command));
+				await deps.send(id, command.command);
 				sent.record(id, command.command);
 			} catch {
 				failures.push(id);

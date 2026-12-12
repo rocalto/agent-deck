@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAN_REPORT_SENTENCE, withPlanReport } from "../src/core/flow";
+import { PLAN_REPORT_SENTENCE, withPlanReport } from "../src/herdrcore/flow";
 
 describe("withPlanReport", () => {
 	it("pins the sentence", () =>

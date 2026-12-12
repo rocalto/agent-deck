@@ -10,6 +10,8 @@ npm run preview
 
 ## Test a change
 
+For a new integration, follow the [provider contract](docs/providers.md#add-a-provider). With tmux installed, run `AGENT_DECK_TEST_TMUX=1 npm test` to include the isolated server test. The default suite skips that test.
+
 Add a regression test under `test/`. For key changes, run `npm run preview` and review both images in `docs/images/` at a key width of 72 pixels. Commit the updated previews. For layout changes, run `npm run profile` with the zip utility installed. Check the settings in the bundled profile.
 
 For development on macOS, follow the [installation prerequisites](README.md#install-on-macos). With [just](https://github.com/casey/just), run `just install` to build, link the plugin and restart its process. This stops the running Agent Deck plugin. Stream Deck starts it again. Use `just status` to check the start time and `just logs` for the app log. An existing plugin directory skips linking. Check which copy Stream Deck loads before testing.

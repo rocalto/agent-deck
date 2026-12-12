@@ -25,7 +25,7 @@ const ANSI = /\u001b\[[0-?]*[ -/]*[@-~]/g;
 const HEADER_REACH = 12;
 
 /**
- * The question menu at the bottom of `screen` (the text of `herdr-core read <t>`), or null when there is none.
+ * The question menu at the bottom of `screen`, or null when there is none.
  * Only the menu ending at the last "Enter to select" footer counts, and only when nothing but blank lines follows it:
  * older menus in the history above are ignored. Never guesses: an unexpected layout gives null.
  */

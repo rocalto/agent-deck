@@ -25,7 +25,9 @@ export class FlowAction extends SingletonAction<FlowSettings> {
 	}
 
 	async render(): Promise<void> {
-		const face = svgDataUrl(bottomFace(this.deps.pages, "flow", () => flowKeyFace(this.deps.store.online, canOpenFlowMenu(this.deps.store))));
+		const { pages, store, menu } = this.deps;
+		const face = svgDataUrl(bottomFace(pages, "flow", () =>
+			flowKeyFace(store.online, !!menu && canOpenFlowMenu(store, menu.canSend))));
 		await Promise.all([...this.actions].map((a) => (a.isKey() ? a.setImage(face) : undefined)));
 	}
 }

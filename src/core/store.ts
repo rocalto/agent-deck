@@ -2,7 +2,7 @@ import { type AdvisoryPhase, afterKeepGoing, DEFAULT_THRESHOLDS, nextPhase, show
 import { resolveLabel } from "./labels";
 import type { AgentStatus, AgentView, PlanProgress } from "./types";
 
-/** Subset of herdr `session.snapshot` → `result.snapshot`. */
+/** Complete provider snapshot. Stable terminal IDs may differ from current pane IDs. */
 export interface SnapshotInput {
 	agents: Array<{
 		pane_id: string;

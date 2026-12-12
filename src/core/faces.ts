@@ -159,7 +159,7 @@ const SLOT_STYLE: Record<SlotState, { bg: string; name: string; timed: boolean }
 	advisory: { bg: COLORS.advisory, name: "#FFFFFF", timed: true },
 };
 
-/** White frame on the agent Herdr.app is showing; inset so it clears the key's rounded corners. */
+/** White frame on the agent the provider has selected; inset so it clears the key's rounded corners. */
 const FOCUS_FRAME = `<rect x="5" y="5" width="134" height="134" rx="16" fill="none" stroke="#FFFFFF" stroke-width="5"/>`;
 
 /**

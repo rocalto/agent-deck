@@ -3,11 +3,8 @@ import { nextTarget } from "../core/attention";
 import { backFace, nextFace } from "../core/faces";
 import type { PageController } from "../core/pages";
 import type { AgentStore } from "../core/store";
-import { focusAgent } from "../herdrcore/commands";
-import type { AnswerPageDeps } from "../pages/answer";
-import type { SplitPageDeps } from "../pages/split";
 import { type NextSettings, thresholdsFrom } from "./next-settings";
-import { pressAgent } from "./press-agent";
+import { pressAgent, type AgentPressDeps } from "./press-agent";
 import { svgDataUrl } from "./render";
 
 /** Key 1: blocked/advisory/done counter; press jumps to the longest-waiting agent. Back while a page is open: the page may handle it and stay open, else it closes. */
@@ -16,8 +13,7 @@ export class NextAction extends SingletonAction<NextSettings> {
 	constructor(
 		private readonly store: AgentStore,
 		private readonly pages: PageController,
-		private readonly split: SplitPageDeps,
-		private readonly answer: AnswerPageDeps,
+		private readonly controls: AgentPressDeps,
 	) {
 		super();
 	}
@@ -35,7 +31,7 @@ export class NextAction extends SingletonAction<NextSettings> {
 		if (this.pages.current()) return this.pages.pressBack();
 		const target = this.store.online ? nextTarget(this.store.agents()) : null;
 		if (!target) return void (await (this.store.online ? ev.action.showOk() : ev.action.showAlert()));
-		const jumped = await pressAgent(target, { store: this.store, pages: this.pages, focus: focusAgent, split: this.split, answer: this.answer });
+		const jumped = await pressAgent(target, this.controls);
 		if (!jumped) await ev.action.showAlert();
 	}
 

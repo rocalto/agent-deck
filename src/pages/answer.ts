@@ -9,9 +9,9 @@ const OPTION_SLOTS = 8;
 
 export interface AnswerPageDeps {
 	store: AgentStore;
-	/** The agent's screen and history as text (`herdr-core read <t>`). */
+	/** The agent's screen and history as text. */
 	readScreen(terminalId: string): Promise<string>;
-	/** Press keys in the agent's terminal (`herdr-core keys <t> …`). */
+	/** Press keys in the agent's terminal. */
 	pressKeys(terminalId: string, ...keys: string[]): Promise<void>;
 	/** Give the agent a moment (under a second) to take the answer before the screen is read again. */
 	settle(): Promise<void>;

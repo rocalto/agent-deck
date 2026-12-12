@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { faceState } from "../src/core/faces";
-import { withPlanReport } from "../src/core/flow";
 import { DEFAULT_FLOW_COMMANDS, type FlowCommand, SentLog } from "../src/core/flow-commands";
 import type { Page } from "../src/core/pages";
 import { AgentStore, type SnapshotInput } from "../src/core/store";
@@ -74,10 +73,10 @@ describe("flowMenu fast path", () => {
 		expect(d.sent.nextIndex("T1", DEFAULT_FLOW_COMMANDS)).toBe(REVIEW + 1);
 	});
 
-	it("implement sends the text with the plan report", async () => {
+	it("passes the original command to the provider", async () => {
 		const d = deps(defaultStore());
 		expect(await flowMenu(d, "T1").slots()[IMPLEMENT]!.press!()).toBe("ok");
-		expect(d.send).toHaveBeenCalledWith("T1", withPlanReport("/mattpocock-skills:implement"));
+		expect(d.send).toHaveBeenCalledWith("T1", "/mattpocock-skills:implement");
 	});
 
 	it("a preselect that is not eligible starts on select with nothing selected", () => {

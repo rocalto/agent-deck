@@ -3,11 +3,8 @@ import { BLANK, slotFace } from "../core/faces";
 import type { PageController } from "../core/pages";
 import type { AgentStore } from "../core/store";
 import { overflowPage } from "../pages/project";
-import { focusAgent } from "../herdrcore/commands";
-import type { AnswerPageDeps } from "../pages/answer";
-import type { SplitPageDeps } from "../pages/split";
 import { animatesAgent } from "./animator";
-import { pressAgent } from "./press-agent";
+import { pressAgent, type AgentPressDeps } from "./press-agent";
 import { slotAssignment, svgDataUrl } from "./render";
 import { SlotTargets } from "./slot-targets";
 
@@ -24,8 +21,7 @@ export class SlotAction extends SingletonAction<SlotSettings> {
 	constructor(
 		private readonly store: AgentStore,
 		private readonly pages: PageController,
-		private readonly split: SplitPageDeps,
-		private readonly answer: AnswerPageDeps,
+		private readonly controls: AgentPressDeps,
 	) {
 		super();
 	}
@@ -53,14 +49,14 @@ export class SlotAction extends SingletonAction<SlotSettings> {
 			return;
 		}
 		if (this.store.online && this.targets.showsOverflow(ev.action.id)) {
-			this.pages.open(overflowPage({ store: this.store, focus: focusAgent }));
+			this.pages.open(overflowPage(this.controls));
 			return;
 		}
 		const agent = this.targets.target(ev.action.id, this.store);
 		if (!agent) return void (await ev.action.showAlert());
 		// Open the split page only if the key showed the agent violet.
 		const shown = { ...agent, advisory: this.targets.drewAdvisory(ev.action.id) };
-		const jumped = await pressAgent(shown, { store: this.store, pages: this.pages, focus: focusAgent, split: this.split, answer: this.answer });
+		const jumped = await pressAgent(shown, this.controls);
 		if (!jumped) await ev.action.showAlert();
 	}
 

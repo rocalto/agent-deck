@@ -8,7 +8,7 @@ import type { AgentView } from "../core/types";
 
 export interface ProjectPageDeps {
 	store: AgentStore;
-	/** Show the agent on this pane in Herdr. */
+	/** Show the agent on this pane through the provider. */
 	focus(paneId: string): Promise<void>;
 }
 

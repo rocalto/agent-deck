@@ -1,6 +1,6 @@
 {
   "name": "agent-deck",
-  "description": "Stream Deck plugin that shows which coding agents in Herdr.app wait on you, jumps to them and sends them commands",
+  "description": "Stream Deck controls for Herdr agents and tagged tmux panes",
   "private": true,
   "license": "MIT",
   "repository": {

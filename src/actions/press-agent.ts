@@ -7,10 +7,10 @@ import { opensSplitPage, type SplitPageDeps, splitPage } from "../pages/split";
 export interface AgentPressDeps {
 	store: AgentStore;
 	pages: PageController;
-	/** Show the agent in Herdr.app. */
+	/** Show the agent through the provider. */
 	focus(paneId: string): Promise<void>;
-	split: SplitPageDeps;
-	answer: AnswerPageDeps;
+	split?: SplitPageDeps;
+	answer?: AnswerPageDeps;
 }
 
 /**
@@ -24,7 +24,7 @@ export async function pressAgent(agent: AgentView, deps: AgentPressDeps): Promis
 		return false;
 	}
 	deps.store.markSeen(agent.paneId);
-	if (opensSplitPage(agent)) deps.pages.open(splitPage(agent.terminalId, deps.split));
-	else if (agent.status === "blocked") await openAnswerPage(agent.terminalId, deps.pages, deps.answer);
+	if (deps.split && opensSplitPage(agent)) deps.pages.open(splitPage(agent.terminalId, deps.split));
+	else if (deps.answer && agent.status === "blocked") await openAnswerPage(agent.terminalId, deps.pages, deps.answer);
 	return true;
 }

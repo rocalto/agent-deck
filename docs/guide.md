@@ -1,4 +1,4 @@
-# Agent Deck controls
+# Herdr controls
 
 ## Sending a command
 
