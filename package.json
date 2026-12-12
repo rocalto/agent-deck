@@ -1,0 +1,44 @@
+{
+  "name": "agent-deck",
+  "description": "Stream Deck plugin that shows which coding agents in Herdr.app wait on you, jumps to them and sends them commands",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rocalto/agent-deck.git"
+  },
+  "homepage": "https://github.com/rocalto/agent-deck#readme",
+  "bugs": {
+    "url": "https://github.com/rocalto/agent-deck/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart dev.agentdeck\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "profile": "node scripts/make-profile.mjs",
+    "preview": "node scripts/preview.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "pack": "npm run build && streamdeck pack dev.agentdeck.sdPlugin --output dist --force"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.6",
+    "@rollup/plugin-commonjs": "^29.0.2",
+    "@rollup/plugin-node-resolve": "^15.2.2",
+    "@rollup/plugin-terser": "^1.0.0",
+    "@rollup/plugin-typescript": "^12.1.0",
+    "@tsconfig/node20": "^20.1.2",
+    "@types/node": "~24.1.0",
+    "rollup": "^4.0.2",
+    "tslib": "^2.6.2",
+    "typescript": "^5.2.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.7"
+  }
+}

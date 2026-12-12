@@ -1,0 +1,119 @@
+{
+	"Name": "Agent Deck",
+	"Version": "0.1.0.0",
+	"Author": "Agent Deck contributors",
+	"Actions": [
+		{
+			"Name": "Next waiting agent",
+			"UUID": "dev.agentdeck.next",
+			"Icon": "imgs/actions/icon",
+			"Tooltip": "Jump to the oldest agent in the highest priority group. Blocked agents come first, then context warnings, then finished agents with unseen results.",
+			"PropertyInspectorPath": "ui/next.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/key",
+					"ShowTitle": false
+				}
+			],
+			"UserTitleEnabled": false
+		},
+		{
+			"Name": "Agent slot",
+			"UUID": "dev.agentdeck.slot",
+			"Icon": "imgs/actions/icon",
+			"Tooltip": "Press to focus an agent. More opens the rest of the list.",
+			"PropertyInspectorPath": "ui/slot.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/key",
+					"ShowTitle": false
+				}
+			],
+			"UserTitleEnabled": false
+		},
+		{
+			"Name": "Flow",
+			"UUID": "dev.agentdeck.flow",
+			"Icon": "imgs/actions/icon",
+			"Tooltip": "Open the command menu for idle Claude agents. A single target receives it immediately.",
+			"PropertyInspectorPath": "ui/flow.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/key",
+					"ShowTitle": false
+				}
+			],
+			"UserTitleEnabled": false
+		},
+		{
+			"Name": "Swarm",
+			"UUID": "dev.agentdeck.swarm",
+			"Icon": "imgs/actions/icon",
+			"Tooltip": "Open a Claude space for the focused project and run /rocalto-skills:swarm --plan.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/key",
+					"ShowTitle": false
+				}
+			],
+			"UserTitleEnabled": false
+		},
+		{
+			"Name": "Tile",
+			"UUID": "dev.agentdeck.tile",
+			"Icon": "imgs/actions/icon",
+			"Tooltip": "Plan covers the focused project. Waiting and Working list agents across all projects.",
+			"PropertyInspectorPath": "ui/tile.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/key",
+					"ShowTitle": false
+				}
+			],
+			"UserTitleEnabled": false
+		}
+	],
+	"Category": "Agent Deck",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "See which agents need you in Herdr, open their terminals and answer Claude questions on Stream Deck.",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		}
+	],
+	"Nodejs": {
+		"Version": "24"
+	},
+	"UUID": "dev.agentdeck",
+	"Profiles": [
+		{
+			"Name": "profiles/Agent Deck",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": true,
+			"AutoInstall": true
+		}
+	]
+}
