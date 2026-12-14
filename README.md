@@ -2,7 +2,12 @@
 
 Agent Deck puts coding agents on a 15-key Elgato Stream Deck. Press a key to focus a terminal. Press Next to find the agent that has waited longest in the highest priority group.
 
-![Agent Deck shows two blocked agents, one context warning, one finished agent, two working agents and three idle agents.](docs/images/deck.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/deck.svg">
+  <img src="docs/images/agent-deck.webp" width="720" alt="Agent Deck for Elgato Stream Deck. In this simulation, api resumes work after a Postgres selection. The deploy agent still needs permission.">
+</picture>
+
+[Download the macOS preview](https://github.com/rocalto/agent-deck/releases/tag/v0.1.0) · [Choose a provider](#choose-a-provider) · [Install](#install-on-macos)
 
 **Why does Next say 2 when Waiting says 4?** In this example, `api` has a question and `deploy` needs permission. Next counts those two first. Waiting also counts the context warning on `search` and the unseen result on `tests`.
 
